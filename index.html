@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>G.F. Kitchen Plan — 3D Walk &amp; Redesign</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+
+  <!-- ══════════ Loading ══════════ -->
+  <div id="loading">
+    <div class="ld-wrap">
+      <div class="spinner"></div>
+      <p class="ld-text">Preparing your kitchen&hellip;</p>
+    </div>
+  </div>
+
+  <!-- ══════════ 3D Canvas ══════════ -->
+  <canvas id="c"></canvas>
+
+  <!-- ══════════ Header ══════════ -->
+  <header id="hdr">
+    <div class="hdr-left">
+      <div class="logo">K</div>
+      <div class="hdr-titles">
+        <h1>G.F. Kitchen Plan</h1>
+        <p class="subtitle">16'-9" × 6'-9" • Ajit Road, Bathinda</p>
+      </div>
+    </div>
+    <button id="btn-info" class="icon-btn" title="Project Info">ℹ</button>
+  </header>
+
+  <!-- ══════════ Mode Bar ══════════ -->
+  <div id="mode-bar">
+    <button class="mode-btn active" data-mode="walk">🚶 Walk Inside</button>
+    <button class="mode-btn" data-mode="design">✏️ Redesign</button>
+  </div>
+
+  <!-- ══════════ Walk Gate ══════════ -->
+  <div id="walk-gate">
+    <div class="gate-card">
+      <div class="gate-icon">🚪</div>
+      <h2>Enter Kitchen</h2>
+      <p>Click to walk inside</p>
+    </div>
+  </div>
+
+  <!-- ══════════ Walk HUD ══════════ -->
+  <div id="walk-hud" class="off">
+    <div class="xhair"></div>
+    <div class="hud-strip">
+      <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>
+      <span class="hud-sep">Move</span>
+      <kbd>Mouse</kbd>
+      <span class="hud-sep">Look</span>
+      <kbd>E</kbd>
+      <span class="hud-sep">Interact</span>
+      <kbd>ESC</kbd>
+      <span class="hud-sep">Exit</span>
+    </div>
+  </div>
+
+  <!-- ══════════ Design UI ══════════ -->
+  <div id="design-ui" class="off">
+
+    <!-- Left sidebar -->
+    <aside id="sidebar">
+      <!-- Tab bar -->
+      <div class="tab-bar">
+        <button class="tab active" data-tab="placed">📦 Placed</button>
+        <button class="tab" data-tab="add">➕ Add New</button>
+      </div>
+
+      <!-- Placed items list -->
+      <div id="placed-tab" class="tab-pane">
+        <div id="item-list"></div>
+      </div>
+
+      <!-- Catalog (add new items) -->
+      <div id="add-tab" class="tab-pane off">
+        <div class="cat-bar">
+          <button class="cat-btn active" data-cat="appliances">🔌 Appliances</button>
+          <button class="cat-btn" data-cat="furniture">🪑 Furniture</button>
+          <button class="cat-btn" data-cat="storage">📦 Storage</button>
+          <button class="cat-btn" data-cat="decor">🌿 Décor</button>
+        </div>
+        <div id="cat-grid"></div>
+      </div>
+
+      <!-- Bottom actions -->
+      <div class="sb-foot">
+        <button id="btn-save" class="action-btn">💾 Save</button>
+        <button id="btn-load" class="action-btn">📂 Load</button>
+        <button id="btn-reset-all" class="action-btn warn-btn">↩ Reset All</button>
+      </div>
+    </aside>
+
+    <!-- Right: Selection controls -->
+    <div id="sel-box" class="off">
+      <h4 id="sel-name">—</h4>
+      <p id="sel-dims" class="sel-dim">—</p>
+      <div class="sel-actions">
+        <button id="btn-ccw" class="action-btn">↶ 90°</button>
+        <button id="btn-cw" class="action-btn">↷ 90°</button>
+        <button id="btn-del" class="action-btn err-btn">🗑 Delete</button>
+        <button id="btn-sel-reset" class="action-btn warn-btn">↩ Reset</button>
+      </div>
+    </div>
+
+    <!-- View controls (bottom-left) -->
+    <div id="view-bar">
+      <button id="btn-top" class="vbtn active" title="Top View">⬇ Top</button>
+      <button id="btn-3d" class="vbtn" title="3D View">🔄 3D</button>
+      <button id="btn-grid" class="vbtn active" title="Grid">▦ Grid</button>
+    </div>
+
+    <!-- Design hint bar -->
+    <div class="design-bar">Click → Drag to move · <kbd>R</kbd> Rotate · <kbd>Del</kbd> Remove · <kbd>W</kbd> Walk Mode</div>
+  </div>
+
+  <!-- ══════════ Placement Mode Hint ══════════ -->
+  <div id="place-hint" class="off">
+    📍 Click floor to place · <kbd>R</kbd> Rotate · <kbd>Esc</kbd> Cancel
+  </div>
+
+  <!-- ══════════ Info Panel ══════════ -->
+  <div id="info-panel" class="off">
+    <div class="info-header">
+      <h3>Project Details</h3>
+      <button id="btn-close-info" class="icon-btn">✕</button>
+    </div>
+    <table class="info-table">
+      <tr><td class="info-label">Room</td><td>16'-9" × 6'-9"</td></tr>
+      <tr><td class="info-label">Counter Height</td><td>2'-10"</td></tr>
+      <tr><td class="info-label">Project</td><td>20562 Ajit Road, Bathinda</td></tr>
+      <tr><td class="info-label">Architect</td><td>Rajat Singla — Studio M</td></tr>
+      <tr><td class="info-label">Drawing</td><td>M.P-G.F-01</td></tr>
+      <tr><td class="info-label">Date</td><td>01-06-2026</td></tr>
+    </table>
+    <div class="info-section">
+      <h4>Elements</h4>
+      <ul class="info-elements">
+        <li>L-shaped granite counter</li>
+        <li>Upper &amp; lower cabinets</li>
+        <li>Sink + faucet assembly</li>
+        <li>Gas stove (4 burner)</li>
+        <li>Refrigerator alcove</li>
+        <li>Exhaust chimney</li>
+        <li>Window with daylight</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ══════════ Toast ══════════ -->
+  <div id="toast"></div>
+
+  <!-- ══════════ App Script ══════════ -->
+  <script type="module" src="kitchen3d.js"></script>
+
+</body>
+</html>
